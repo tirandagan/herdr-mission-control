@@ -28,7 +28,7 @@ Everything goes through one helper. `MC` below means `python3 ~/.claude/skills/h
 MC setup --title "Short mission name" --stages "Research,Review,Build,Verify" --workers-dir <a folder for worker briefs and outputs>
 ```
 
-This opens (or adopts) the monitor pane and the agents tab and starts the board. It is safe to run again: it keeps what exists. Pass the session's scratch folder plus `/workers` as `--workers-dir` unless the outputs should live in the project. Add `--reset` to start a new mission clock and a blank board.
+This opens (or adopts) the monitor pane and the agents tab and starts the board. It is safe to run again: it keeps what exists. Pass the session's scratch folder plus `/workers` as `--workers-dir` unless the outputs should live in the project. Add `--reset` to start a new mission clock and a blank board. Add `--all` to put the agents of every workspace in this Herdr instance on the board (remembered in the state file, so `restart-monitor` keeps it).
 
 Pick stage names the user would use themselves. Three to five is right.
 
@@ -44,6 +44,7 @@ MC worker fact-check --task "Fact check: the cloud dossiers" --brief /path/to/br
 - Everything after `--` goes to the agent's own command line. Which agent and model to use is the user's standing preference (their CLAUDE.md), not this skill's. `--kind` defaults to `claude`; pass `--kind agy` and so on for others. If the preferred agent is out of quota, say so and fall back rather than stall.
 - The worker gets its own folder under the workers folder, the brief is copied there as `BRIEF.md`, and the default prompt tells it to read the brief and finish with a line starting `DONE <name>`. That `DONE` line is how the board knows a station is complete rather than merely idle, so keep it in any custom `--prompt`.
 - Up to eight workers fill a 4 by 2 grid; a ninth opens a second agents tab. Launch workers that are independent of each other in the same turn.
+- **Run a Claude Code subagent as a worker** with `--subagent <name or path>` instead of the Agent tool, so it shows on the board: `MC worker auditor --subagent validity-auditor --brief /path/to/task.md`. The definition is looked up in the project's `.claude/agents`, then `~/.claude/agents`, then installed plugins (`<name>.md` or `<name>-agent.md`); its body becomes the brief's role section, the brief (or `--task`) its task section, and its `model` is passed to `claude` unless `--model` is given. Tool restrictions in the definition are not enforced; say so in the brief if they matter.
 
 The helper prints one JSON line per worker. If it contains `needs_decision`, the agent is stopped at a trust or directory prompt for a folder this mission does not own. Read the pane, decide as you would for any permission question, and send the prompt yourself. The helper only confirms those prompts for the mission's own workers folder (and any `--allow-dir` you vouch for), because auto-trusting arbitrary folders would defeat the point of the prompt.
 

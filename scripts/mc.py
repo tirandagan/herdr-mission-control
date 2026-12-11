@@ -13,7 +13,7 @@ Layout it creates (and adopts if it is already there):
 Commands (run from the orchestrator's pane, inside Herdr):
 
     mc.py setup --title "..." [--stages "Research,Review,Build,Verify"] [--workers-dir DIR] [--reset]
-    mc.py worker NAME --task "what it does" [--kind claude] [--brief FILE] [--prompt TEXT] [--allow-dir DIR] [-- AGENT ARGS...]
+    mc.py worker NAME --task "what it does" [--kind claude] [--brief FILE] [--subagent NAME|PATH] [--prompt TEXT] [--allow-dir DIR] [-- AGENT ARGS...]
     mc.py now "plain-words status line"
     mc.py stage NAME [done|active|todo]      (no state given: NAME becomes active, earlier ones done)
     mc.py stages "A,B,C"                      (define the phase strip)
@@ -132,7 +132,8 @@ def start_monitor(pane: str, state_path: Path) -> None:
     if "MISSION CONTROL" in visible(pane):
         herdr("pane", "send-text", pane, "q")
         time.sleep(1.2)
-    herdr("pane", "run", pane, f"clear && python3 {MONITOR} --state {state_path}")
+    every = " --all" if load(state_path).get("all") else ""
+    herdr("pane", "run", pane, f"clear && python3 {MONITOR} --state {state_path}{every}")
 
 
 def cmd_setup(args) -> None:
@@ -154,6 +155,8 @@ def cmd_setup(args) -> None:
         names = [s.strip() for s in args.stages.split(",") if s.strip()]
         st["stages"] = [{"name": n, "state": "active" if i == 0 else "todo"} for i, n in enumerate(names)]
     st["orchestrator_pane"] = caller
+    if args.all:
+        st["all"] = True  # show the agents of every workspace in this Herdr instance as stations
     st["workers_dir"] = str(workers_dir)
     st.setdefault("labels", {}).setdefault("orchestrator", "This session: directing the agents")
     st.setdefault("progress", {})
@@ -261,6 +264,40 @@ def status_of(name: str) -> str:
     return res.get("agent", {}).get("agent_status", "unknown") if ok else "missing"
 
 
+def find_subagent(ref: str) -> Path:
+    """A Claude Code subagent definition, by path or by name: the project's .claude/agents, then
+    ~/.claude/agents, then installed plugins (first match)."""
+    direct = Path(ref).expanduser()
+    if direct.is_file():
+        return direct
+    names = [f"{ref}.md", f"{ref}-agent.md"]
+    roots = [Path.cwd() / ".claude" / "agents", Path.home() / ".claude" / "agents"]
+    for root in roots:
+        for n in names:
+            if (root / n).is_file():
+                return root / n
+    for hit in sorted((Path.home() / ".claude" / "plugins").glob("**/agents/*.md")):
+        if hit.name in names:
+            return hit
+    die(f"no subagent definition named {ref!r} in .claude/agents, ~/.claude/agents or the plugins.")
+    raise SystemExit(1)
+
+
+def read_subagent(path: Path) -> tuple[dict[str, str], str]:
+    """The frontmatter fields (name, description, model, tools) and the body, its system prompt."""
+    text = path.read_text(encoding="utf-8")
+    meta: dict[str, str] = {}
+    body = text
+    m = re.match(r"^---\n(.*?)\n---\n?(.*)$", text, re.S)
+    if m:
+        for line in m.group(1).splitlines():
+            k, sep, v = line.partition(":")
+            if sep and not line.startswith((" ", "\t")):
+                meta[k.strip()] = v.strip().strip('"')
+        body = m.group(2)
+    return meta, body.strip()
+
+
 def cmd_worker(args) -> None:
     ws, _ = require_herdr()
     d = mission_dir(ws)
@@ -272,7 +309,19 @@ def cmd_worker(args) -> None:
     workers_dir = Path(st["workers_dir"])
     cwd = Path(args.cwd).expanduser().resolve() if args.cwd else workers_dir / args.name
     cwd.mkdir(parents=True, exist_ok=True)
-    if args.brief:
+    if args.subagent:
+        # run a Claude Code subagent as a Herdr worker: its definition becomes the brief's role section
+        meta, role = read_subagent(find_subagent(args.subagent))
+        task = Path(args.brief).expanduser().read_text(encoding="utf-8") if args.brief else (args.task or "")
+        (cwd / "BRIEF.md").write_text(
+            f"# Your role ({meta.get('name', args.subagent)})\n\n{role}\n\n# Your task\n\n{task}\n",
+            encoding="utf-8")
+        model = meta.get("model", "")
+        if args.kind == "claude" and model and model != "inherit" and "--model" not in args.agent_args:
+            args.agent_args = ["--model", model, *args.agent_args]
+        if not args.task:
+            args.task = meta.get("description", args.subagent)[:80]
+    elif args.brief:
         shutil.copyfile(Path(args.brief).expanduser(), cwd / "BRIEF.md")
     pane, reused = next_slot(ws, panes, cwd)
     time.sleep(1.0)
@@ -470,8 +519,8 @@ def main(argv: list[str] | None = None) -> int:
         argv, agent_args = argv[:i], argv[i + 1:]
     ap = argparse.ArgumentParser(description="Set up and run Herdr mission control.")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("setup"); p.add_argument("--title"); p.add_argument("--now"); p.add_argument("--stages"); p.add_argument("--workers-dir"); p.add_argument("--reset", action="store_true"); p.set_defaults(fn=cmd_setup)
-    p = sub.add_parser("worker"); p.add_argument("name"); p.add_argument("--task", default=""); p.add_argument("--kind", default="claude"); p.add_argument("--cwd"); p.add_argument("--brief"); p.add_argument("--prompt"); p.add_argument("--no-prompt", action="store_true"); p.add_argument("--allow-dir", action="append"); p.set_defaults(fn=cmd_worker)
+    p = sub.add_parser("setup"); p.add_argument("--title"); p.add_argument("--now"); p.add_argument("--stages"); p.add_argument("--workers-dir"); p.add_argument("--reset", action="store_true"); p.add_argument("--all", action="store_true", help="show the agents of every workspace"); p.set_defaults(fn=cmd_setup)
+    p = sub.add_parser("worker"); p.add_argument("name"); p.add_argument("--task", default=""); p.add_argument("--kind", default="claude"); p.add_argument("--cwd"); p.add_argument("--brief"); p.add_argument("--prompt"); p.add_argument("--no-prompt", action="store_true"); p.add_argument("--allow-dir", action="append"); p.add_argument("--subagent", help="a Claude Code subagent (name or path) to run as this worker"); p.set_defaults(fn=cmd_worker)
     p = sub.add_parser("now"); p.add_argument("text"); p.set_defaults(fn=cmd_now)
     p = sub.add_parser("label"); p.add_argument("name"); p.add_argument("text"); p.set_defaults(fn=cmd_label)
     p = sub.add_parser("progress"); p.add_argument("name"); p.add_argument("done", type=int); p.add_argument("total", type=int); p.add_argument("--unit", default="done"); p.set_defaults(fn=cmd_progress)

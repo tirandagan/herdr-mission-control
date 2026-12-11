@@ -1,0 +1,23 @@
+{
+  "skill_name": "herdr-mission-control",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I'm in herdr. Spin up three agents to research competitor pricing, summarize our support tickets from last month, and draft a comparison table, and let me watch them work.",
+      "expected_output": "Runs mc.py setup with a title and stages, launches three workers with user-facing task labels on the agents tab, a pane named monitor sits to the right of the orchestrator, the now line and stages are updated as work proceeds, and mc.py watch is used instead of polling.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "the monitor is nice but put the token total in a bigger box and add each agent's model name on its card",
+      "expected_output": "Reads references/design.md, edits scripts/monitor.py inside the skill (not a copy), tests one frame with --once, restarts the monitor with mc.py restart-monitor, and adds a dated change-log line to references/design.md.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "one of the agents looks stuck, what's going on and how many tokens have we burned so far?",
+      "expected_output": "Uses mc.py status or watch and reads the blocked pane before deciding, reports the token total from the monitor's readout or its transcript source, and does not auto-approve a prompt for a folder outside the mission's workers folder.",
+      "files": []
+    }
+  ]
+}

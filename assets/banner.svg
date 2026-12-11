@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" role="img" aria-label="herdr-mission-control: a live mission-control board for the AI agents you run in Herdr">
+<defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0a0d16"/><stop offset="100%" stop-color="#141a2e"/></linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#2DD4BF" stop-opacity="0"/><stop offset="35%" stop-color="#2DD4BF" stop-opacity=".9"/><stop offset="65%" stop-color="#F5B041" stop-opacity=".9"/><stop offset="100%" stop-color="#F5B041" stop-opacity="0"/></linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#2DD4BF" stop-opacity=".22"/><stop offset="100%" stop-color="#2DD4BF" stop-opacity="0"/></radialGradient>
+    <style>.live{animation:blink 1.6s ease-in-out infinite}@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}</style>
+  </defs>
+<rect x="0" y="0" width="1200" height="280" rx="0" fill="url(#bg)"/>
+<g opacity=".07" stroke="#f5f7fa" stroke-width="1"><path d="M0 70h1200M0 140h1200M0 210h1200"/><path d="M300 0v280M600 0v280M900 0v280"/></g>
+<rect x="0" y="0" width="1200" height="3" rx="0" fill="url(#glow)"/>
+<text x="72" y="92" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="15" font-weight="500" fill="#F5B041" text-anchor="start" letter-spacing="3.5">CLAUDE CODE SKILL  ·  HERDR</text>
+<text x="72" y="156" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="50" font-weight="700" fill="#f5f7fa" text-anchor="start">herdr-mission-control</text>
+<text x="72" y="198" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="22" font-weight="400" fill="#9aa4bd" text-anchor="start">A live mission-control board for the AI agents you run in parallel.</text>
+<text x="72" y="228" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="22" font-weight="400" fill="#9aa4bd" text-anchor="start">One clean tab. Every agent at a glance. Click one to jump to it.</text>
+<ellipse cx="1010.0" cy="142.0" rx="210" ry="150" fill="url(#halo)"/>
+<rect x="880" y="44" width="260" height="196" rx="12" fill="#0b1020" stroke="#1f8f86" stroke-width="1.6"/>
+<path d="M896 74 l8 -10 v10 z" fill="#2DD4BF"/><path d="M906 64 l8 10 h-8 z" fill="#2DD4BF" opacity=".55"/>
+<text x="922" y="74" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="#f5f7fa" text-anchor="start" letter-spacing="1.5">MISSION CONTROL</text>
+<circle class="live" cx="1120" cy="69" r="4" fill="#34D399"/>
+<rect x="896" y="88" width="62" height="22" rx="4" fill="#15803d"/>
+<text x="927" y="103.5" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="13" font-weight="700" fill="#f5f7fa" text-anchor="middle">GO</text>
+<text x="968" y="103" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="10.5" font-weight="600" fill="#34D399" text-anchor="start" letter-spacing="1">ALL NOMINAL</text>
+<rect x="896" y="122" width="72" height="44" rx="6" fill="#14532d"/>
+<text x="932" y="142" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="17" font-weight="700" fill="#f5f7fa" text-anchor="middle">3</text>
+<text x="932" y="157" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="9" font-weight="600" fill="#34D399" text-anchor="middle" letter-spacing="1">ACTIVE</text>
+<rect x="974" y="122" width="72" height="44" rx="6" fill="#161d33"/>
+<text x="1010" y="142" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="17" font-weight="700" fill="#5d6885" text-anchor="middle">0</text>
+<text x="1010" y="157" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="9" font-weight="600" fill="#5d6885" text-anchor="middle" letter-spacing="1">HOLD</text>
+<rect x="1052" y="122" width="72" height="44" rx="6" fill="#0c4a6e"/>
+<text x="1088" y="142" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="17" font-weight="700" fill="#f5f7fa" text-anchor="middle">2</text>
+<text x="1088" y="157" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="9" font-weight="600" fill="#38BDF8" text-anchor="middle" letter-spacing="1">DONE</text>
+<rect x="896" y="180" width="3" height="12" rx="1.5" fill="#34D399"/>
+<rect x="906" y="181" width="70" height="5" rx="2" fill="#2a3350"/>
+<rect x="988" y="181" width="7" height="5" rx="1" fill="#34D399"/><rect x="997" y="181" width="7" height="5" rx="1" fill="#34D399"/><rect x="1006" y="181" width="7" height="5" rx="1" fill="#34D399"/><rect x="1015" y="181" width="7" height="5" rx="1" fill="#34D399"/><rect x="1024" y="181" width="7" height="5" rx="1" fill="#26304d"/><rect x="1033" y="181" width="7" height="5" rx="1" fill="#26304d"/>
+<rect x="1052" y="181" width="60" height="5" rx="2" fill="#1c2540"/>
+<rect x="896" y="198" width="3" height="12" rx="1.5" fill="#34D399"/>
+<rect x="906" y="199" width="70" height="5" rx="2" fill="#2a3350"/>
+<rect x="988" y="199" width="7" height="5" rx="1" fill="#34D399"/><rect x="997" y="199" width="7" height="5" rx="1" fill="#34D399"/><rect x="1006" y="199" width="7" height="5" rx="1" fill="#26304d"/><rect x="1015" y="199" width="7" height="5" rx="1" fill="#26304d"/><rect x="1024" y="199" width="7" height="5" rx="1" fill="#26304d"/><rect x="1033" y="199" width="7" height="5" rx="1" fill="#26304d"/>
+<rect x="1052" y="199" width="60" height="5" rx="2" fill="#1c2540"/>
+<rect x="896" y="216" width="3" height="12" rx="1.5" fill="#38BDF8"/>
+<rect x="906" y="217" width="70" height="5" rx="2" fill="#2a3350"/>
+<rect x="988" y="217" width="7" height="5" rx="1" fill="#38BDF8"/><rect x="997" y="217" width="7" height="5" rx="1" fill="#38BDF8"/><rect x="1006" y="217" width="7" height="5" rx="1" fill="#38BDF8"/><rect x="1015" y="217" width="7" height="5" rx="1" fill="#38BDF8"/><rect x="1024" y="217" width="7" height="5" rx="1" fill="#38BDF8"/><rect x="1033" y="217" width="7" height="5" rx="1" fill="#38BDF8"/>
+<rect x="1052" y="217" width="60" height="5" rx="2" fill="#1c2540"/>
+</svg>

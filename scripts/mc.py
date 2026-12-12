@@ -331,8 +331,8 @@ def cmd_worker(args) -> None:
             args.agent_args = ["--model", model, *args.agent_args]
         if not args.task:
             args.task = meta.get("description", args.subagent)[:80]
-    elif args.brief:
-        shutil.copyfile(Path(args.brief).expanduser(), cwd / "BRIEF.md")
+    elif args.brief and Path(args.brief).expanduser().resolve() != (cwd / "BRIEF.md").resolve():
+        shutil.copyfile(Path(args.brief).expanduser(), cwd / "BRIEF.md")  # a brief already in place is used as is
     pane, reused = next_slot(ws, panes, cwd)
     time.sleep(1.0)
     if reused:
@@ -344,7 +344,7 @@ def cmd_worker(args) -> None:
     for _ in range(10):  # startup dialogs: confirm only for folders this mission owns or the caller vouched for
         text = visible(pane)
         flat = re.sub(r"\s+", "", text)
-        if "trust this folder" in text:
+        if "trust this folder" in text or "trustthisfolder" in flat:  # a narrow pane wraps the dialog's words
             if any(inside(cwd, a) for a in allowed):
                 herdr("pane", "send-keys", pane, "down"); herdr("pane", "send-keys", pane, "enter")
                 time.sleep(2.0)

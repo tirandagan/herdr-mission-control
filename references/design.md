@@ -33,7 +33,7 @@ Read this before changing `scripts/monitor.py` or the layout in `scripts/mc.py`.
 5. Four counters: ACTIVE, HOLD, COMPLETE, STANDBY.
 6. Phase strip and the "now" line.
 7. GO / NO-GO chips, one per agent, numbered.
-8. Stations: a card per agent, HOLD first, then ACTIVE, COMPLETE, STANDBY. Cards shrink (fewer detail lines) when the pane is short.
+8. Stations: a card per agent, HOLD first, then ACTIVE, COMPLETE, STANDBY. Cards shrink (fewer detail lines) when the pane is short. After the status badge, a grey harness chip says which agent and model the station runs: `Claude/opus-5-5`, `AGY/gemini-4-neon-high`, `Codex/gpt-5`. The kind comes from Herdr; the model from what `mc.py worker` recorded in the state file (`harness`), or, for any Claude Code session, from the model named in its own transcript.
 9. Comm loop: latest replies, as many as fit (up to 12).
 10. Footer: other workspaces in one line, how to click, the legend.
 
@@ -60,3 +60,4 @@ Summed from Claude Code transcripts (`~/.claude/projects/<folder>/<session>.json
 - 2026-12-11: The launcher now reads both forms of Claude Code's add-directory dialog (the path above the question, or after "Adding:"), found while launching auditors in narrow panes.
 - 2026-12-11: Published as a public repository; the installed skill is a link to the repository folder so there is still one copy.
 - 2026-12-11: `mc.py setup --all` shows the agents of every workspace in the Herdr instance (the user: "set up so i can see everything in this herdr instance - every orchestrator should launch a mission control"); the choice is kept in the state file so `restart-monitor` keeps it. `mc.py worker --subagent` runs a Claude Code subagent definition as a Herdr worker (the user: "convert existing sub-agents in claude code cli to herdr agents so they can be properly monitored"). The user's global `~/.claude/CLAUDE.md` now tells every orchestrator inside Herdr to set up mission control with `--all` and to launch subagents this way.
+- 2026-12-12: Every station shows its harness and model (`Claude/opus-5-5`, `AGY/…`, `Codex/…`) after the status badge (the user: "every station displays which harness and what model it's running"). `mc.py worker` records both in the state file; for Claude Code sessions it did not launch, the monitor reads the model from the session transcript.

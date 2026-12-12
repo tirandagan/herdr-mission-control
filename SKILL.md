@@ -80,7 +80,7 @@ Leave the monitor up at the end unless the user asks otherwise: it is their reco
 
 - **Header:** mission title and clock, total tokens used (output, input, cached re-reads, session count), a GO / HOLD flight status, four counters, the phase strip and the "now" line.
 - **GO / NO-GO strip:** one chip per agent.
-- **Stations:** one card per agent with its task, a live activity sweep, step time, tokens, progress, what it is doing and what it last said.
+- **Stations:** one card per agent with its harness and model (`Claude/opus-5-5`, `AGY/gemini-4-neon-high`, `Codex/gpt-5`), its task, a live activity sweep, step time, tokens, progress, what it is doing and what it last said.
 - **Comm loop:** the agents' latest replies, newest last.
 - **Click or number key** on a station switches the user's focus to that agent's pane.
 

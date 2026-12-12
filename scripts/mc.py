@@ -298,6 +298,16 @@ def read_subagent(path: Path) -> tuple[dict[str, str], str]:
     return meta, body.strip()
 
 
+def model_arg(agent_args: list[str]) -> str:
+    """The model named on the agent's command line (`--model X`, `--model=X` or `-m X`), else ''."""
+    for i, a in enumerate(agent_args):
+        if a in ("--model", "-m") and i + 1 < len(agent_args):
+            return agent_args[i + 1]
+        if a.startswith("--model="):
+            return a.split("=", 1)[1]
+    return ""
+
+
 def cmd_worker(args) -> None:
     ws, _ = require_herdr()
     d = mission_dir(ws)
@@ -370,6 +380,7 @@ def cmd_worker(args) -> None:
         {"name": args.name, "pane": pane, "tab": panes["agents_tab"], "cwd": str(cwd), "kind": args.kind}]
     save(d / "panes.json", panes)
     st.setdefault("labels", {})[args.name] = args.task or args.name
+    st.setdefault("harness", {})[args.name] = {"kind": args.kind, "model": model_arg(args.agent_args)}
     save(d / "state.json", st)
     out = {"name": args.name, "pane": pane, "status": status, "cwd": str(cwd)}
     if blocked_on:

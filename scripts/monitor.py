@@ -183,6 +183,16 @@ def parse_screen(text: str) -> dict:
     return info
 
 
+KIND_LABEL = {"claude": "Claude", "agy": "AGY", "codex": "Codex", "gemini": "Gemini", "cursor": "Cursor"}
+
+
+def harness_label(kind: str, model: str) -> str:
+    """'Claude/opus-5-5': the harness the station runs, then the model, shortened."""
+    label = KIND_LABEL.get(kind, kind.upper()) if kind else ""
+    short = re.sub(r"^claude-", "", model or "")
+    return f"{label}/{short}" if label and short else (label or short)
+
+
 def file_progress(cwd: str, expected: dict, declared: dict | None = None) -> str:
     """Coloured progress marks: a bar the orchestrator declared in the state file, then files the worker wrote."""
     p = Path(cwd)
@@ -277,6 +287,8 @@ class TokenMeter:
             if not isinstance(u, dict):
                 continue
             mid = m.get("id") or d.get("uuid")
+            if isinstance(m.get("model"), str) and m["model"] and "/subagents/" not in path:
+                st["model"] = m["model"]  # the latest model the session answered with
             tup = (int(u.get("input_tokens") or 0), int(u.get("cache_creation_input_tokens") or 0),
                    int(u.get("cache_read_input_tokens") or 0), int(u.get("output_tokens") or 0))
             old = st["msgs"].get(mid)  # one message is written once per content block: count it once
@@ -286,6 +298,13 @@ class TokenMeter:
     def scan(self, paths) -> None:
         for p in paths:
             self._read(p)
+
+    def model(self, paths) -> str:
+        """The model named in the session's own transcript (not its subagents'), or an empty string."""
+        for p in paths:
+            if "/subagents/" not in p and self.files.get(p, {}).get("model"):
+                return self.files[p]["model"]
+        return ""
 
     def total(self, paths) -> tuple[int, int, int, int]:
         tot = [0, 0, 0, 0]
@@ -535,6 +554,10 @@ class Monitor:
             badge = (bg(RED) + fg(WHITE) if state == "blocked" else bg(235) + fg(colour)) + BOLD + f" {word:^8} " + RST
             ws = f"{fg(GREY)}[{clip(wslabel.get(a['workspace_id'], ''), 10)}]{RST} " if self.args.all else ""
             head = f" {lamp} {keytag} {ws}{BOLD}{fg(WHITE)}{clip(name, 13).upper():<13}{RST} {badge}"
+            rec = st.get("harness", {}).get(name, {})  # what mc.py worker recorded, else the transcript's model
+            hl = harness_label(rec.get("kind") or a.get("agent") or "", rec.get("model") or self.meter.model(self.tok_agent.get(pane, [])))
+            if hl:
+                head += f" {fg(GREY)}{clip(hl, 22)}{RST}"
             room = inner - vis_len(head) - 2
             head += f" {fg(250)}{clip(task, room)}{RST}" if task and room > 6 else ""
             boxed(head, pane, name)
